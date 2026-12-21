@@ -1,0 +1,13 @@
+# Files excluded from Cloudflare Workers static assets
+.git
+.gitignore
+.assetsignore
+.DS_Store
+.htaccess
+.nojekyll
+.wrangler
+node_modules
+wrangler.jsonc
+build.py
+README.md
+CNAME

@@ -1,0 +1,19 @@
+{
+  // EKA MAS Home Stay — Cloudflare Workers (static assets)
+  // Deploy: npx wrangler deploy (atau otomatis via Cloudflare Workers Builds dari GitHub)
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "eka-mas-homestay",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

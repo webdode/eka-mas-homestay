@@ -1,6 +1,17 @@
 (function () {
   'use strict';
 
+  /* Canonical host fallback (server 301 handles SEO; this catches misconfigured non-www hits) */
+  if (window.location.hostname === 'ekamashomestay.com') {
+    window.location.replace(
+      'https://www.ekamashomestay.com' +
+      window.location.pathname +
+      window.location.search +
+      window.location.hash
+    );
+    return;
+  }
+
   var header = document.getElementById('header');
   var burger = document.getElementById('burger');
   var nav = document.getElementById('nav');

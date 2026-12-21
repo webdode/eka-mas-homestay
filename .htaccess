@@ -1,0 +1,12 @@
+RewriteEngine On
+
+# Force HTTPS and canonical www host (301 permanent redirect)
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^www\.ekamashomestay\.com$ [NC]
+RewriteRule ^ https://www.ekamashomestay.com%{REQUEST_URI} [R=301,L]
+
+# Strip /index.html to clean trailing-slash canonical URLs (301)
+RewriteCond %{THE_REQUEST} \s/+(.*?)index\.html[?\s] [NC]
+RewriteRule ^ https://www.ekamashomestay.com/%1 [R=301,L]
+
+ErrorDocument 404 /404.html

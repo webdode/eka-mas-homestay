@@ -3,13 +3,18 @@
 Build script for EKA MAS Home Stay website.
 
 Generates:
-  index.html       (English, default)
-  id/index.html    (Bahasa Indonesia)
+  index.html                           (English, default)
+  id/index.html                        (Bahasa Indonesia)
+  blog/index.html                      (English blog index)
+  id/blog/index.html                   (Indonesian blog index)
+  blog/dewasite-web-design-bali/       (English article)
+  id/blog/dewasite-web-design-bali/    (Indonesian article)
   sitemap.xml
   robots.txt
+  CNAME                                (GitHub Pages canonical www domain)
+  .htaccess                            (Apache/LiteSpeed 301 non-www & HTTPS -> www)
 
 Run:  python3 build.py
-Change SITE below to the real domain before deploying.
 """
 import json
 import os
@@ -19,7 +24,9 @@ from urllib.parse import quote
 # ---------------------------------------------------------------------------
 # Business data (verified from the Google Maps listing & real property photos)
 # ---------------------------------------------------------------------------
-SITE = "https://www.ekamashomestay.com"  # <- replace with the real domain
+DOMAIN_APEX = "ekamashomestay.com"
+CANONICAL_HOST = f"www.{DOMAIN_APEX}"
+SITE = f"https://{CANONICAL_HOST}"
 NAME = "EKA MAS Home Stay"
 PHONE_DISPLAY = "0896-7289-5334"
 PHONE_E164 = "+6289672895334"
@@ -84,7 +91,7 @@ T = {
         "keywords": "EKA MAS Home Stay, homestay Mas Ubud, guest house Ubud, Mas village accommodation, Balinese family homestay, homestay Gianyar, quiet stay Ubud Bali",
         "skip": "Skip to content",
         "nav": {"about": "About", "rooms": "Rooms", "why": "Why us", "explore": "Explore",
-                "gallery": "Gallery", "ask": "Services", "location": "Location", "faq": "FAQ"},
+                "gallery": "Gallery", "ask": "Services", "location": "Location", "faq": "FAQ", "blog": "Blog"},
         "nav_cta": "Book on WhatsApp",
         "hero_eyebrow": "Guest House · Mas Village, Ubud · Bali",
         "hero_h1": "A quiet stay in Mas, Bali's <em>village of woodcarvers</em>",
@@ -212,7 +219,7 @@ T = {
         "keywords": "EKA MAS Home Stay, homestay Mas Ubud, guest house Ubud, penginapan Ubud, penginapan Desa Mas, homestay Gianyar, penginapan Bali tenang",
         "skip": "Lewati ke konten",
         "nav": {"about": "Tentang", "rooms": "Kamar", "why": "Keunggulan", "explore": "Sekitar",
-                "gallery": "Galeri", "ask": "Layanan", "location": "Lokasi", "faq": "FAQ"},
+                "gallery": "Galeri", "ask": "Layanan", "location": "Lokasi", "faq": "FAQ", "blog": "Blog"},
         "nav_cta": "Pesan via WhatsApp",
         "hero_eyebrow": "Guest House · Desa Mas, Ubud · Bali",
         "hero_h1": "Menginap tenang di <em>desa pengrajin</em> Mas, Ubud",
@@ -366,11 +373,12 @@ def json_ld(lang, t):
     lodging = {
         "@context": "https://schema.org",
         "@type": "LodgingBusiness",
-        "@id": url + "#lodging",
+        "@id": SITE + "/#lodging",
         "name": NAME,
         "alternateName": "Eka Mas Homestay",
         "description": t["desc"],
-        "url": url,
+        "url": SITE + "/",
+        "mainEntityOfPage": url,
         "telephone": PHONE_E164,
         "image": [
             SITE + "/images/hero-terrace.webp",
@@ -409,8 +417,10 @@ def json_ld(lang, t):
     site = {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": SITE + "/#website",
         "name": NAME,
         "url": SITE + "/",
+        "publisher": {"@id": SITE + "/#lodging"},
         "inLanguage": ["en", "id"],
     }
     return "\n".join(
@@ -424,12 +434,14 @@ def render(lang):
     P = "" if lang == "en" else "../"
     url = page_url(lang)
     other = "id" if lang == "en" else "en"
-    other_href = (P + "id/index.html") if lang == "en" else "../index.html"
+    other_href = "/id/" if lang == "en" else "/"
+    blog_href = "/blog/" if lang == "en" else "/id/blog/"
     wa = wa_link(t)
     og_img = SITE + "/images/og-image.webp"
 
     nav_items = [("about", "#about"), ("rooms", "#rooms"), ("why", "#why"), ("explore", "#explore"),
-                 ("gallery", "#gallery"), ("ask", "#services"), ("location", "#location"), ("faq", "#faq")]
+                 ("gallery", "#gallery"), ("ask", "#services"), ("location", "#location"), ("faq", "#faq"),
+                 ("blog", blog_href)]
     nav_html = "".join(f'<a href="{href}">{t["nav"][k]}</a>' for k, href in nav_items)
 
     facts = "".join(
@@ -701,7 +713,7 @@ def render(lang):
   </div>
   <div class="container footer__bottom">
     <span>&copy; <span id="year">{date.today().year}</span> {NAME}. {t['rights']}</span>
-    <span>{t['foot_credit']}</span>
+    <span>{t['foot_credit']} · Created by <a href="https://www.dewasite.com/" target="_blank" rel="noopener nofollow">dewasite.com</a></span>
   </div>
 </footer>
 
@@ -723,6 +735,444 @@ def render(lang):
     return html
 
 
+BLOG_SLUG = "dewasite-web-design-bali"
+BLOG_DATE = "2026-12-19"
+
+BLOG_COPY = {
+    "en": {
+        "index_title": "Blog & Bali Hospitality Guides | EKA MAS Home Stay Ubud",
+        "index_desc": "Stories, Mas Village Ubud tips, and Bali hospitality digital guides from EKA MAS Home Stay — including how Dewasite Web Design (dewasite.com) helps homestays earn direct WhatsApp bookings.",
+        "index_h1": "Stories &amp; <em>Bali Guides</em> from Mas Village",
+        "index_lead": "Local tips from our family guest house in Mas, Ubud — plus behind-the-scenes insights on how independent Bali homestays and villas grow direct bookings online.",
+        "home_label": "Home",
+        "blog_label": "Blog",
+        "read_more": "Read Full Article →",
+        "back_blog": "← Back to Blog",
+        "back_home": "Explore EKA MAS Home Stay →",
+        "article": {
+            "cat": "Bali Hospitality Partner",
+            "read": "6 min read",
+            "title": "How Bali Homestays & Boutique Villas Win Direct WhatsApp Bookings with Dewasite Web Design (dewasite.com)",
+            "seo_title": "Bali Homestay Web Design — Dewasite | EKA MAS Ubud",
+            "desc": "How EKA MAS Home Stay built a fast bilingual site for direct WhatsApp bookings with Dewasite Web Design (dewasite.com). Promo Gratis Jasa!",
+            "keywords": "Dewasite Web Design, dewasite.com, Bali homestay web design, villa website design Bali, jasa pembuatan website Bali, direct booking homestay Bali, bilingual SEO website Bali, Ubud web design",
+            "excerpt": "Tired of losing 15%–20% to OTA commissions? See how Dewasite Web Design (dewasite.com) builds fast, bilingual, Google-ready websites for Bali homestays, guest houses, cafés & local businesses.",
+            "caption": "Dewasite Web Design (www.dewasite.com) — fast, bilingual, SEO-ready websites built for Bali homestays, tours, cafés, and local businesses.",
+            "body": """
+<p>Running an independent family guest house in Mas Village, Ubud means welcoming guests personally — not paying 15% to 20% commission on every booking to overseas OTA platforms. When we decided to launch our own official bilingual website for <strong>EKA MAS Home Stay</strong>, we partnered with <a href="https://www.dewasite.com/" target="_blank" rel="noopener"><strong>Dewasite Web Design (dewasite.com)</strong></a>, a Bali-based web design and SEO studio trusted by homestays, tour operators, cafés, and galleries across the island.</p>
+
+<h2>Why Every Bali Homestay, Villa &amp; Guest House Needs Its Own Website</h2>
+<p>Travelers planning an Ubud stay frequently check Google Maps, read reviews, and click straight to the property's official website to compare room photos and message the host directly. Without a fast mobile website, those guests bounce right back to OTA apps. <a href="https://www.dewasite.com/" target="_blank" rel="noopener">Dewasite Web Design</a> turns your Google Maps traffic into <strong>direct, zero-commission WhatsApp bookings</strong>.</p>
+<ul>
+  <li><strong>Zero OTA Commission:</strong> Guests message your WhatsApp directly with pre-filled check-in dates and guest counts — keeping 100% of every room night in your family business.</li>
+  <li><strong>True Bilingual EN &amp; ID SEO (<code>hreflang</code>):</strong> Reach international guests from Europe, Australia, and the US in English while ranking for Indonesian travelers searching for <em>homestay Ubud</em> or <em>penginapan Mas Bali</em>.</li>
+  <li><strong>Blazing Mobile Speed &amp; WebP Photos:</strong> Pure HTML, CSS, and JavaScript with crisp WebP room photography — zero heavy plugins, instant loading on mobile data.</li>
+  <li><strong>Built-In Schema.org &amp; Google Maps Synergy:</strong> Structured <code>LodgingBusiness</code> and <code>FAQPage</code> schema, XML sitemaps, and Google Search Console setup strengthen your local search ranking around Ubud and Bali.</li>
+  <li><strong>No Monthly Fees &amp; 100% Ownership:</strong> You own your code and domain outright, with only an affordable yearly renewal around Rp 500,000/year for domain and server upkeep.</li>
+</ul>
+
+<h2>Dewasite Web Design Packages &amp; Promo (dewasite.com)</h2>
+<p>Whether you host two cozy rooms in a Balinese family compound or manage a boutique villa resort, <a href="https://www.dewasite.com/#harga" target="_blank" rel="noopener nofollow">Dewasite Web Design</a> offers transparent packages with no hidden monthly charges:</p>
+<div class="table-scroll">
+  <table class="seo-table">
+    <thead>
+      <tr>
+        <th>Package</th>
+        <th>Ideal For</th>
+        <th>Included Features</th>
+        <th>Price / Promo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Starter</strong></td>
+        <td>Homestays &amp; local businesses getting online quickly (3–7 working days)</td>
+        <td>1-page responsive landing page, WhatsApp button, Google Maps, basic SEO &amp; sitemap, domain/server setup, 2× revisions</td>
+        <td><strong>Promo Gratis Jasa</strong><br><small>(<del>Rp 1,5 jt</del> — Free design fee)</small></td>
+      </tr>
+      <tr>
+        <td><strong>Bisnis</strong> <em>(Most Popular)</em></td>
+        <td>Boutique homestays, villas, tours, cafés &amp; galleries (2–3 weeks)</td>
+        <td>Up to 8 pages, Bilingual EN–ID, WhatsApp/Google Sheets booking form, technical SEO, Schema &amp; <code>hreflang</code>, photo gallery, 4× revisions</td>
+        <td><strong>From Rp 1,75 jt</strong><br><small>(<del>Rp 3,5 jt</del> — 50% OFF)</small></td>
+      </tr>
+      <tr>
+        <td><strong>Pro / Custom</strong></td>
+        <td>Large properties, SEO blogs, rate calculators &amp; custom web apps</td>
+        <td>Unlimited pages + SEO blog, interactive package/rate builder, Google Sheets web apps, <code>llms.txt</code> for AI search &amp; priority support</td>
+        <td><strong>From Rp 7,5 jt</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Live Portfolio You Can Test Right Now</h2>
+<p>Visit <a href="https://www.dewasite.com/#portofolio" target="_blank" rel="noopener nofollow">www.dewasite.com</a> to try live desktop, tablet, and smartphone previews of 10+ Bali projects — including <strong>EKA MAS Home Stay</strong>, <strong>Suteja Wood Art</strong>, <strong>Gekko Tubing Bali</strong>, <strong>Dewa Bike Tour</strong>, <strong>Bali River Adventure</strong>, <strong>RTB River Tubing Bali</strong>, and <strong>Waffleman Legian</strong>.</p>
+
+<div class="partner-cta">
+  <p class="eyebrow eyebrow--light">Official Web Partner · Bali &amp; Indonesia</p>
+  <h3>Launch Your Direct-Booking Website with Dewasite (dewasite.com)</h3>
+  <p>Own a homestay, villa, tour service, café, or gallery in Bali? Claim the Starter Promo Gratis Jasa or 50% off Business Package with a free WhatsApp consultation today.</p>
+  <div class="partner-cta__btns">
+    <a class="btn btn--gold" href="https://www.dewasite.com/" target="_blank" rel="noopener nofollow">Visit www.dewasite.com</a>
+    <a class="btn btn--wa" href="https://wa.me/6281339545689?text=Hello%20Dewasite!%20I%20read%20the%20article%20on%20EKA%20MAS%20Home%20Stay%20and%20would%20like%20a%20free%20website%20consultation." target="_blank" rel="noopener">Chat WhatsApp Dewasite</a>
+  </div>
+</div>
+""",
+            "faqs": [
+                ("Who created the EKA MAS Home Stay website?",
+                 "Our bilingual website was designed and engineered by Dewasite Web Design (https://www.dewasite.com/), a Bali web design studio specializing in fast, SEO-ready sites for homestays, tours, cafés, and galleries."),
+                ("How much does a homestay website cost at Dewasite?",
+                 "Dewasite currently offers a Starter Package with Promo Gratis Jasa (free build fee for a 1-page landing page) and a 50% off Business Package starting from Rp 1,750,000 for up to 8 bilingual EN/ID pages with WhatsApp booking and full technical SEO. There are no monthly fees — only an annual renewal around Rp 500,000/year."),
+                ("Can Dewasite help if I do not have English copywriting yet?",
+                 "Yes! Dewasite helps write clean bilingual English–Indonesian copy and can start from your existing Google Maps listing and photos."),
+            ],
+        },
+    },
+    "id": {
+        "index_title": "Blog & Panduan Wisata & Bisnis Bali | EKA MAS Home Stay Ubud",
+        "index_desc": "Artikel dan panduan dari EKA MAS Home Stay Desa Mas, Ubud — termasuk cara homestay dan villa Bali mendapatkan booking langsung WhatsApp tanpa komisi OTA bersama Dewasite Web Design (dewasite.com).",
+        "index_h1": "Blog &amp; <em>Panduan Lokal</em> dari Desa Mas, Ubud",
+        "index_lead": "Cerita dari guest house keluarga kami di Desa Mas, Ubud — serta panduan praktis bagaimana homestay, villa, dan bisnis lokal Bali meraih tamu langsung lewat Google.",
+        "home_label": "Beranda",
+        "blog_label": "Blog",
+        "read_more": "Baca Artikel Lengkap →",
+        "back_blog": "← Kembali ke Blog",
+        "back_home": "Lihat EKA MAS Home Stay →",
+        "article": {
+            "cat": "Partner Digital Bali",
+            "read": "6 menit baca",
+            "title": "Cara Homestay & Villa Bali Meraih Booking Langsung WhatsApp Tanpa Komisi OTA bersama Dewasite Web Design (dewasite.com)",
+            "seo_title": "Jasa Website Homestay Bali — Dewasite | EKA MAS Ubud",
+            "desc": "Cara EKA MAS Home Stay membangun website bilingual cepat untuk booking WhatsApp bebas komisi OTA bersama Dewasite Web Design (dewasite.com).",
+            "keywords": "jasa pembuatan website Bali, website homestay Bali, jasa website villa Ubud, Dewasite Web Design, dewasite.com, booking langsung WhatsApp, jasa SEO Bali, website bilingual murah Bali",
+            "excerpt": "Ingin tamu memesan kamar langsung lewat WhatsApp tanpa potongan komisi OTA 15%–20%? Kenali Dewasite Web Design (dewasite.com), jasa pembuatan website Bali cepat & full SEO dengan Promo Gratis Jasa.",
+            "caption": "Dewasite Web Design (www.dewasite.com) — jasa pembuatan website cepat, bilingual & SEO-ready untuk homestay, villa, tour, kafe & UMKM di Bali.",
+            "body": """
+<p>Mengelola homestay keluarga di Desa Mas, Ubud berarti menyambut tamu secara hangat dan langsung — tanpa harus kehilangan 15% hingga 20% pendapatan setiap kamar karena komisi aplikasi OTA. Saat membangun website resmi bilingual <strong>EKA MAS Home Stay</strong>, kami mempercayakannya kepada <a href="https://www.dewasite.com/" target="_blank" rel="noopener"><strong>Dewasite Web Design (dewasite.com)</strong></a>, jasa pembuatan website profesional di Bali yang berpengalaman menangani homestay, villa, operator wisata, kafe, hingga galeri seni.</p>
+
+<h2>Mengapa Homestay, Villa &amp; Penginapan di Bali Perlu Website Resmi?</h2>
+<p>Banyak wisatawan yang melihat properti Anda di Google Maps akan langsung mencari website resmi untuk melihat foto kamar, fasilitas, lokasi, dan menghubungi pemilik secara langsung. Jika website lambat atau belum ada, mereka kembali memesan lewat OTA. <a href="https://www.dewasite.com/" target="_blank" rel="noopener">Dewasite Web Design</a> membantu mengubah pengunjung Google menjadi <strong>tamu booking langsung lewat WhatsApp</strong>.</p>
+<ul>
+  <li><strong>Bebas Komisi OTA:</strong> Tombol dan form booking terhubung langsung ke WhatsApp pemilik dengan format tanggal check-in, check-out, dan jumlah tamu yang rapi.</li>
+  <li><strong>Website Bilingual Inggris–Indonesia (<code>hreflang</code>):</strong> Struktur SEO dua bahasa memudahkan wisatawan mancanegara maupun domestik menemukan penginapan Anda di Google.</li>
+  <li><strong>Cepat Dibuka di HP &amp; Foto WebP Tajam:</strong> Dibangun dengan HTML, CSS, JavaScript murni tanpa plugin berat, sehingga galeri foto kamar terbuka cepat meski sinyal terbatas.</li>
+  <li><strong>Full SEO Teknis &amp; Google Maps:</strong> Dilengkapi Schema <code>LodgingBusiness</code>, <code>FAQPage</code>, <code>sitemap.xml</code>, integrasi Google Maps, hingga pendaftaran Google Search Console.</li>
+  <li><strong>Tanpa Biaya Bulanan &amp; 100% Milik Anda:</strong> Kode dan domain sepenuhnya milik pemilik usaha, hanya ada perpanjangan tahunan ringan sekitar Rp 500 rb/tahun untuk domain dan server.</li>
+</ul>
+
+<h2>Pilihan Paket &amp; Promo Jasa Website di Dewasite (dewasite.com)</h2>
+<p>Cocok untuk homestay keluarga yang baru mulai go-online maupun villa &amp; usaha wisata yang ingin tampil profesional, berikut paket transparan dari <a href="https://www.dewasite.com/#harga" target="_blank" rel="noopener nofollow">Dewasite Web Design</a>:</p>
+<div class="table-scroll">
+  <table class="seo-table">
+    <thead>
+      <tr>
+        <th>Paket</th>
+        <th>Cocok Untuk</th>
+        <th>Fitur Utama</th>
+        <th>Harga / Promo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Starter</strong></td>
+        <td>Homestay &amp; UMKM baru mulai online (3–7 hari kerja)</td>
+        <td>Landing page 1 halaman responsif mobile, tombol WhatsApp, Google Maps, SEO dasar &amp; sitemap, setup domain/server, 2× revisi</td>
+        <td><strong>Promo Gratis Jasa</strong><br><small>(<del>Rp 1,5 jt</del> — Gratis biaya jasa)</small></td>
+      </tr>
+      <tr>
+        <td><strong>Bisnis</strong> <em>(Paling Diminati)</em></td>
+        <td>Homestay, villa, tour, kafe &amp; galeri (2–3 minggu)</td>
+        <td>Hingga 8 halaman, bilingual Inggris–Indonesia, form booking WhatsApp/Google Sheets, SEO teknis, Schema &amp; <code>hreflang</code>, galeri foto, 4× revisi</td>
+        <td><strong>Mulai Rp 1,75 jt</strong><br><small>(<del>Rp 3,5 jt</del> — Diskon 50%)</small></td>
+      </tr>
+      <tr>
+        <td><strong>Pro / Custom</strong></td>
+        <td>Website besar, blog SEO, kalkulator tarif &amp; aplikasi web</td>
+        <td>Halaman tak terbatas + blog SEO, package builder / kalkulator harga, aplikasi web Google Sheets, <code>llms.txt</code> &amp; prioritas dukungan</td>
+        <td><strong>Mulai Rp 7,5 jt</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Coba Langsung 10+ Portofolio Nyata di www.dewasite.com</h2>
+<p>Anda dapat menguji langsung pratinjau desktop, tablet, dan ponsel dari berbagai klien lokal Bali di <a href="https://www.dewasite.com/#portofolio" target="_blank" rel="noopener nofollow">www.dewasite.com</a> — mulai dari <strong>EKA MAS Home Stay</strong>, <strong>Suteja Wood Art</strong>, <strong>Gekko Tubing Bali</strong>, <strong>Dewa Bike Tour</strong>, <strong>Bali River Adventure</strong>, <strong>RTB River Tubing Bali</strong>, hingga <strong>Waffleman Legian</strong>.</p>
+
+<div class="partner-cta">
+  <p class="eyebrow eyebrow--light">Partner Resmi Website Bali &amp; Indonesia</p>
+  <h3>Siap Punya Website Booking Langsung bersama Dewasite?</h3>
+  <p>Punya homestay, villa, usaha tour, kafe, atau galeri di Bali? Manfaatkan Promo Gratis Jasa (Starter) atau Diskon 50% Paket Bisnis — konsultasi via WhatsApp 100% gratis.</p>
+  <div class="partner-cta__btns">
+    <a class="btn btn--gold" href="https://www.dewasite.com/" target="_blank" rel="noopener nofollow">Buka www.dewasite.com</a>
+    <a class="btn btn--wa" href="https://wa.me/6281339545689?text=Halo%20Dewasite!%20Saya%20membaca%20artikel%20di%20EKA%20MAS%20Home%20Stay%20dan%20ingin%20konsultasi%20pembuatan%20website." target="_blank" rel="noopener">Konsultasi WhatsApp Dewasite</a>
+  </div>
+</div>
+""",
+            "faqs": [
+                ("Siapa pembuat website EKA MAS Home Stay?",
+                 "Website bilingual EKA MAS Home Stay dirancang dan dibangun oleh Dewasite Web Design (https://www.dewasite.com/), jasa pembuatan website profesional di Bali."),
+                ("Berapa biaya membuat website homestay atau villa di Dewasite?",
+                 "Saat ini tersedia Paket Starter dengan Promo Gratis Jasa (landing page 1 halaman) dan Paket Bisnis Diskon 50% mulai Rp 1,75 juta (hingga 8 halaman bilingual EN/ID, form booking WhatsApp/Sheets, dan SEO teknis). Tidak ada biaya bulanan, hanya perpanjangan tahunan sekitar Rp 500 rb/tahun."),
+                ("Apakah Dewasite bisa membantu jika belum punya teks bahasa Inggris?",
+                 "Bisa! Dewasite membantu menyusun copywriting dua bahasa (Inggris–Indonesia) dan dapat mengambil data awal dari profil Google Maps maupun foto properti Anda."),
+            ],
+        },
+    },
+}
+
+
+def blog_url(lang, slug=None):
+    prefix = f"{SITE}/{'id/' if lang == 'id' else ''}blog/"
+    return f"{prefix}{slug}/" if slug else prefix
+
+
+def render_blog_shell(lang, depth, title, desc, keywords, canonical, alt_en, alt_id, og_type, og_img, schema_objs, main_html):
+    t = T[lang]
+    P = "../" * depth
+    other = "id" if lang == "en" else "en"
+    home_href = "/id/" if lang == "id" else "/"
+    blog_href = "/id/blog/" if lang == "id" else "/blog/"
+    other_rel = (
+        f"/id/blog/{BLOG_SLUG}/" if (lang == "en" and canonical.endswith(f"{BLOG_SLUG}/")) else
+        f"/blog/{BLOG_SLUG}/" if (lang == "id" and canonical.endswith(f"{BLOG_SLUG}/")) else
+        "/id/blog/" if lang == "en" else
+        "/blog/"
+    )
+    wa = wa_link(t)
+    nav_items = [("about", f"{home_href}#about"), ("rooms", f"{home_href}#rooms"),
+                 ("gallery", f"{home_href}#gallery"), ("location", f"{home_href}#location"),
+                 ("faq", f"{home_href}#faq"), ("blog", blog_href)]
+    nav_html = "".join(f'<a href="{href}">{t["nav"][k]}</a>' for k, href in nav_items)
+    foot_links = nav_html
+    schemas = "\n".join(
+        f'<script type="application/ld+json">{json.dumps(o, ensure_ascii=False)}</script>' for o in schema_objs
+    )
+    return f"""<!DOCTYPE html>
+<html lang="{t['lang']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="keywords" content="{keywords}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="{NAME}">
+<meta name="theme-color" content="#1d3b2e">
+<link rel="canonical" href="{canonical}">
+<link rel="alternate" hreflang="en" href="{alt_en}">
+<link rel="alternate" hreflang="id" href="{alt_id}">
+<link rel="alternate" hreflang="x-default" href="{alt_en}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="{NAME}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="{t['locale']}">
+<meta property="og:locale:alternate" content="{T[other]['locale']}">
+<meta property="og:image" content="{og_img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{og_img}">
+<link rel="icon" href="{P}favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="{P}site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{P}css/style.css">
+{schemas}
+</head>
+<body>
+<a class="skip" href="#main">{t['skip']}</a>
+<header class="header" id="header">
+  <div class="container header__row">
+    <a class="logo" href="{home_href}" aria-label="{NAME}">
+      <img class="logo__img" src="{P}images/logo.webp" width="640" height="387" alt="{NAME}">
+    </a>
+    <nav class="nav" id="nav" aria-label="Main">{nav_html}</nav>
+    <div class="header__actions">
+      <a class="lang" href="{other_rel}" hreflang="{other}" lang="{other}" aria-label="{t['other_lang_label']}">{t['other_lang']}</a>
+      <a class="btn btn--wa btn--sm" href="{wa}" target="_blank" rel="noopener">{WA_ICON}<span>{t['nav_cta']}</span></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main id="main">{main_html}</main>
+<footer class="footer">
+  <div class="container footer__grid">
+    <div>
+      <a class="logo logo--footer" href="{home_href}" aria-label="{NAME}">
+        <img class="logo__img logo__img--footer" src="{P}images/logo.webp" width="640" height="387" alt="{NAME}">
+      </a>
+      <p class="footer__tag">{t['foot_tag']}</p>
+    </div>
+    <div><h4>{t['foot_nav']}</h4><nav class="footer__links">{foot_links}</nav></div>
+    <div>
+      <h4>{t['foot_contact']}</h4>
+      <address>{t['loc_addr']}</address>
+      <p><a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></p>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>&copy; <span id="year">{date.today().year}</span> {NAME}. {t['rights']}</span>
+    <span>{t['foot_credit']} · Created by <a href="https://www.dewasite.com/" target="_blank" rel="noopener nofollow">dewasite.com</a></span>
+  </div>
+</footer>
+<a class="wa-float" href="{wa}" target="_blank" rel="noopener" aria-label="{t['wa_float']}">{WA_ICON}</a>
+<script src="{P}js/main.js" defer></script>
+</body>
+</html>
+"""
+
+
+def render_blog_index(lang):
+    bc = BLOG_COPY[lang]
+    art = bc["article"]
+    depth = 1 if lang == "en" else 2
+    P = "../" * depth
+    home_href = "/id/" if lang == "id" else "/"
+    article_href = f"{'/id' if lang == 'id' else ''}/blog/{BLOG_SLUG}/"
+    schemas = [
+        {
+            "@context": "https://schema.org",
+            "@type": "Blog",
+            "name": f"{NAME} Blog",
+            "description": bc["index_desc"],
+            "url": blog_url(lang),
+            "inLanguage": lang,
+            "publisher": {"@type": "LodgingBusiness", "@id": SITE + "/#lodging", "name": NAME, "url": SITE + "/"},
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": bc["home_label"], "item": page_url(lang)},
+                {"@type": "ListItem", "position": 2, "name": bc["blog_label"], "item": blog_url(lang)},
+            ],
+        },
+    ]
+    main_html = f"""
+<section class="blog-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{home_href}">{bc['home_label']}</a><span aria-hidden="true">/</span><span>{bc['blog_label']}</span>
+    </nav>
+    <h1>{bc['index_h1']}</h1>
+    <p class="blog-hero__lead">{bc['index_lead']}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="blog-grid">
+      <article class="blog-card">
+        <a href="{article_href}">
+          <img class="blog-card__img" src="{P}images/dewasite-web-design-bali.webp" width="1200" height="630" alt="Dewasite Web Design — Jasa Pembuatan Website Bali" loading="lazy">
+        </a>
+        <div class="blog-card__body">
+          <div class="blog-card__meta">{art['cat']} · {BLOG_DATE} · {art['read']}</div>
+          <h2><a href="{article_href}">{art['title']}</a></h2>
+          <p class="muted">{art['excerpt']}</p>
+          <div class="blog-card__foot">
+            <a class="btn btn--primary btn--sm" href="{article_href}">{bc['read_more']}</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+"""
+    return render_blog_shell(
+        lang, depth, bc["index_title"], bc["index_desc"], art["keywords"],
+        blog_url(lang), blog_url("en"), blog_url("id"), "website",
+        f"{SITE}/images/dewasite-web-design-bali.webp", schemas, main_html,
+    )
+
+
+def render_blog_article(lang):
+    bc = BLOG_COPY[lang]
+    art = bc["article"]
+    depth = 2 if lang == "en" else 3
+    P = "../" * depth
+    home_href = "/id/" if lang == "id" else "/"
+    blog_href = "/id/blog/" if lang == "id" else "/blog/"
+    faq_html = "".join(f'<details class="faq__item"><summary>{q}</summary><p>{a}</p></details>' for q, a in art["faqs"])
+    schemas = [
+        {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": art["title"],
+            "description": art["desc"],
+            "image": f"{SITE}/images/dewasite-web-design-bali.webp",
+            "datePublished": BLOG_DATE,
+            "dateModified": BLOG_DATE,
+            "inLanguage": lang,
+            "keywords": art["keywords"],
+            "mainEntityOfPage": blog_url(lang, BLOG_SLUG),
+            "author": {"@type": "Organization", "@id": SITE + "/#lodging", "name": NAME, "url": SITE + "/"},
+            "publisher": {"@type": "LodgingBusiness", "@id": SITE + "/#lodging", "name": NAME, "url": SITE + "/", "logo": {"@type": "ImageObject", "url": f"{SITE}/images/logo.webp"}},
+            "mentions": {"@type": "ProfessionalService", "name": "Dewasite Web Design", "url": "https://www.dewasite.com/", "telephone": "+62 813-3954-5689"},
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": bc["home_label"], "item": page_url(lang)},
+                {"@type": "ListItem", "position": 2, "name": bc["blog_label"], "item": blog_url(lang)},
+                {"@type": "ListItem", "position": 3, "name": "Dewasite Web Design Bali", "item": blog_url(lang, BLOG_SLUG)},
+            ],
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in art["faqs"]
+            ],
+        },
+    ]
+    main_html = f"""
+<section class="blog-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{home_href}">{bc['home_label']}</a><span aria-hidden="true">/</span>
+      <a href="{blog_href}">{bc['blog_label']}</a><span aria-hidden="true">/</span>
+      <span>Dewasite Web Design</span>
+    </nav>
+    <h1>{art['title']}</h1>
+    <p class="blog-hero__lead">{art['excerpt']}</p>
+    <div class="blog-meta">
+      <span class="blog-pill">{art['cat']}</span>
+      <span>{BLOG_DATE}</span>
+      <span>{art['read']}</span>
+    </div>
+  </div>
+</section>
+<section class="section">
+  <article class="article-wrap prose">
+    <figure class="article-cover">
+      <img src="{P}images/dewasite-web-design-bali.webp" width="1200" height="630" alt="Dewasite Web Design — Jasa Pembuatan Website Bali" fetchpriority="high">
+      <figcaption>{art['caption']}</figcaption>
+    </figure>
+    {art['body']}
+    <h2>FAQ</h2>
+    <div class="faq">{faq_html}</div>
+    <nav class="article-back" aria-label="Article navigation">
+      <a href="{blog_href}">{bc['back_blog']}</a>
+      <a href="{home_href}">{bc['back_home']}</a>
+    </nav>
+  </article>
+</section>
+"""
+    return render_blog_shell(
+        lang, depth, art["seo_title"], art["desc"], art["keywords"],
+        blog_url(lang, BLOG_SLUG), blog_url("en", BLOG_SLUG), blog_url("id", BLOG_SLUG), "article",
+        f"{SITE}/images/dewasite-web-design-bali.webp", schemas, main_html,
+    )
+
+
 def build():
     root = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(root, "index.html"), "w", encoding="utf-8") as f:
@@ -731,23 +1181,64 @@ def build():
     with open(os.path.join(root, "id", "index.html"), "w", encoding="utf-8") as f:
         f.write(render("id"))
 
-    def entry(lang):
-        return (f"  <url>\n    <loc>{page_url(lang)}</loc>\n    <lastmod>{TODAY}</lastmod>\n"
-                f"    <changefreq>monthly</changefreq>\n    <priority>{'1.0' if lang == 'en' else '0.9'}</priority>\n"
-                f'    <xhtml:link rel="alternate" hreflang="en" href="{page_url("en")}"/>\n'
-                f'    <xhtml:link rel="alternate" hreflang="id" href="{page_url("id")}"/>\n'
-                f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en")}"/>\n  </url>')
+    for lang in ("en", "id"):
+        base = os.path.join(root, "id", "blog") if lang == "id" else os.path.join(root, "blog")
+        os.makedirs(os.path.join(base, BLOG_SLUG), exist_ok=True)
+        with open(os.path.join(base, "index.html"), "w", encoding="utf-8") as f:
+            f.write(render_blog_index(lang))
+        with open(os.path.join(base, BLOG_SLUG, "index.html"), "w", encoding="utf-8") as f:
+            f.write(render_blog_article(lang))
+
+    def pair_entries(url_en, url_id, freq, prio_en, prio_id):
+        out = []
+        for lang, loc, prio in (("en", url_en, prio_en), ("id", url_id, prio_id)):
+            out.append(
+                f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{TODAY}</lastmod>\n"
+                f"    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n"
+                f'    <xhtml:link rel="alternate" hreflang="en" href="{url_en}"/>\n'
+                f'    <xhtml:link rel="alternate" hreflang="id" href="{url_id}"/>\n'
+                f'    <xhtml:link rel="alternate" hreflang="x-default" href="{url_en}"/>\n  </url>'
+            )
+        return out
+
+    entries = []
+    entries.extend(pair_entries(page_url("en"), page_url("id"), "monthly", "1.0", "0.9"))
+    entries.extend(pair_entries(blog_url("en"), blog_url("id"), "weekly", "0.8", "0.8"))
+    entries.extend(pair_entries(blog_url("en", BLOG_SLUG), blog_url("id", BLOG_SLUG), "monthly", "0.8", "0.8"))
 
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-               + "\n".join(entry(l) for l in ("en", "id")) + "\n</urlset>\n")
+               + "\n".join(entries) + "\n</urlset>\n")
     with open(os.path.join(root, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(sitemap)
 
     with open(os.path.join(root, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
-    print("Built index.html (en), id/index.html (id), sitemap.xml, robots.txt")
+
+    # GitHub Pages custom domain (enforces canonical www host & automatic 301 from apex)
+    with open(os.path.join(root, "CNAME"), "w", encoding="utf-8") as f:
+        f.write(f"{CANONICAL_HOST}\n")
+
+    # Apache / LiteSpeed / cPanel canonical 301 redirect rules
+    canonical_host_re = CANONICAL_HOST.replace(".", "\\.")
+    htaccess = f"""RewriteEngine On
+
+# Force HTTPS and canonical www host (301 permanent redirect)
+RewriteCond %{{HTTPS}} !=on [OR]
+RewriteCond %{{HTTP_HOST}} !^{canonical_host_re}$ [NC]
+RewriteRule ^ {SITE}%{{REQUEST_URI}} [R=301,L]
+
+# Strip /index.html to clean trailing-slash canonical URLs (301)
+RewriteCond %{{THE_REQUEST}} \\s/+(.*?)index\\.html[?\\s] [NC]
+RewriteRule ^ {SITE}/%1 [R=301,L]
+
+ErrorDocument 404 /404.html
+"""
+    with open(os.path.join(root, ".htaccess"), "w", encoding="utf-8") as f:
+        f.write(htaccess)
+
+    print("Built EN+ID home, blog index, Dewasite blog article, sitemap.xml, robots.txt, CNAME, .htaccess")
 
 
 if __name__ == "__main__":

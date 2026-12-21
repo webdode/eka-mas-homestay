@@ -7,29 +7,48 @@ No server or build tool is required to view or host — just plain HTML, CSS, JS
 
 ## Structure
 ```
-index.html          # English (main page — double-click to open directly)
-id/index.html       # Bahasa Indonesia
-css/style.css       # Stylesheet
-js/main.js          # Menu, scroll reveal & photo lightbox
-images/             # All property photos & logo in optimized .webp format
+index.html                         # English (canonical: https://www.ekamashomestay.com/)
+id/index.html                      # Bahasa Indonesia (canonical: https://www.ekamashomestay.com/id/)
+blog/index.html                    # English blog index
+id/blog/index.html                 # Bahasa Indonesia blog index
+blog/dewasite-web-design-bali/     # English article
+id/blog/dewasite-web-design-bali/  # Bahasa Indonesia article
+css/style.css                      # Stylesheet
+js/main.js                         # Menu, scroll reveal, lightbox & non-www fallback
+images/                            # All property photos & logo in optimized .webp format
+CNAME                              # GitHub Pages canonical domain (www.ekamashomestay.com)
+.htaccess                          # Apache/LiteSpeed 301 redirect (HTTP & non-www -> https://www.)
 favicon.svg
 site.webmanifest
 404.html
 sitemap.xml
 robots.txt
-.nojekyll           # Tells GitHub Pages to serve plain HTML as-is
-build.py            # Optional helper script to regenerate HTML/SEO if you edit copy in bulk
+.nojekyll                          # Tells GitHub Pages to serve plain HTML as-is
+build.py                           # Helper script to regenerate all HTML, SEO & redirect files
 ```
 
-## 1. Open directly (without localhost)
-Double-click `index.html` to open it straight in Safari/Chrome. All CSS, JS, WebP photos, lightbox, and the EN/ID language switch work directly without a local server.
+## 1. Canonical Domain & SEO Consolidation (`https://www.ekamashomestay.com`)
+All SEO signals are consolidated into one canonical host: **`https://www.ekamashomestay.com`**:
+- `canonical`, `hreflang`, Open Graph (`og:url`, `og:image`), Twitter Card, JSON-LD Schema (`@id: https://www.ekamashomestay.com/#lodging`), `sitemap.xml`, and `robots.txt` all point exclusively to `https://www.ekamashomestay.com`.
+- All internal navigation links use clean trailing-slash URLs (`/`, `/id/`, `/blog/`, `/id/blog/`) without `/index.html` duplication.
+- `CNAME` (`www.ekamashomestay.com`) configures GitHub Pages to serve `www` as primary and automatically 301-redirect `ekamashomestay.com` → `https://www.ekamashomestay.com`.
+- `.htaccess` enforces 301 redirects (`http://` and non-www `ekamashomestay.com` → `https://www.ekamashomestay.com`, plus stripping `/index.html`) on Apache/cPanel/LiteSpeed hosting.
 
-## 2. Host on GitHub Pages
-1. Create a new GitHub repository (e.g. `eka-mas-homestay`).
-2. Upload all files inside this folder (`index.html`, `id/`, `css/`, `js/`, `images/`, `favicon.svg`, `site.webmanifest`, `404.html`, `sitemap.xml`, `robots.txt`, `.nojekyll`) to the root of the repository.
-3. In GitHub, open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then click **Save**.
-5. Wait 1–2 minutes and your site will be live at `https://<username>.github.io/<repo-name>/` (or your custom domain).
+## 2. DNS Setup (301 Redirect non-www → www)
+### Option A: GitHub Pages
+1. Push all files (including `CNAME`) to your repository root.
+2. In your DNS registrar, add:
+   - **CNAME** `www` → `<username>.github.io`
+   - **A** `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
+3. In GitHub **Settings → Pages**, verify Custom domain is `www.ekamashomestay.com` and enable **Enforce HTTPS**.
 
-## 3. Update domain for SEO (optional)
-Before/after connecting your GitHub Pages URL or custom domain, replace `https://www.ekamashomestay.com` in `index.html`, `id/index.html`, `sitemap.xml`, and `robots.txt` (or change `SITE` in `build.py` and run `python3 build.py`).
+### Option B: Cloudflare DNS / Cloudflare Pages
+1. Add both `www.ekamashomestay.com` (primary) and `ekamashomestay.com` in DNS/Pages.
+2. Create a **Cloudflare Redirect Rule** (Rules → Redirect Rules):
+   - When **Hostname equals** `ekamashomestay.com`
+   - Static/Dynamic Redirect (`301`): `concat("https://www.ekamashomestay.com", http.request.uri.path)` (Preserve query string: ON).
+
+## 3. Google Search Console
+1. Verify `ekamashomestay.com` (Domain property) or `https://www.ekamashomestay.com` (URL prefix).
+2. Submit sitemap: `https://www.ekamashomestay.com/sitemap.xml`.
+3. Update the website URL on your Google Maps / Google Business Profile to `https://www.ekamashomestay.com/`.
