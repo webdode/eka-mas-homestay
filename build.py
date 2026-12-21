@@ -27,6 +27,7 @@ from urllib.parse import quote
 DOMAIN_APEX = "ekamashomestay.com"
 CANONICAL_HOST = f"www.{DOMAIN_APEX}"
 SITE = f"https://{CANONICAL_HOST}"
+GSC_VERIFICATION = "cNRMe91epMJhxdDNpb2U2Fa0r4EidmjsjhxeXJBa4xg"
 NAME = "EKA MAS Home Stay"
 PHONE_DISPLAY = "0896-7289-5334"
 PHONE_E164 = "+6289672895334"
@@ -498,6 +499,7 @@ def render(lang):
 <meta name="keywords" content="{t['keywords']}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="{NAME}">
+<meta name="google-site-verification" content="{GSC_VERIFICATION}">
 <meta name="theme-color" content="#1d3b2e">
 <meta name="geo.region" content="ID-BA">
 <meta name="geo.placename" content="Mas, Ubud, Gianyar, Bali">
@@ -958,6 +960,7 @@ def render_blog_shell(lang, depth, title, desc, keywords, canonical, alt_en, alt
 <meta name="keywords" content="{keywords}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="{NAME}">
+<meta name="google-site-verification" content="{GSC_VERIFICATION}">
 <meta name="theme-color" content="#1d3b2e">
 <link rel="canonical" href="{canonical}">
 <link rel="alternate" hreflang="en" href="{alt_en}">
