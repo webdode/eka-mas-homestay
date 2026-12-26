@@ -816,12 +816,12 @@ BLOG_COPY = {
 <p>Visit <a href="https://www.dewasite.com/#portofolio" target="_blank" rel="noopener nofollow">www.dewasite.com</a> to try live desktop, tablet, and smartphone previews of 10+ Bali projects — including <strong>EKA MAS Home Stay</strong>, <strong>Suteja Wood Art</strong>, <strong>Gekko Tubing Bali</strong>, <strong>Dewa Bike Tour</strong>, <strong>Bali River Adventure</strong>, <strong>RTB River Tubing Bali</strong>, and <strong>Waffleman Legian</strong>.</p>
 
 <div class="partner-cta">
-  <p class="eyebrow eyebrow--light">Official Web Partner · Bali &amp; Indonesia</p>
+  <p class="eyebrow eyebrow--light">Official Web Partner · Gianyar, Bali</p>
   <h3>Launch Your Direct-Booking Website with Dewasite (dewasite.com)</h3>
-  <p>Own a homestay, villa, tour service, café, or gallery in Bali? Claim the Starter Promo Gratis Jasa or 50% off Business Package with a free WhatsApp consultation today.</p>
+  <p>Own a homestay, villa, tour service, café, or gallery in Bali? Claim the Starter Promo Gratis Jasa with a free WhatsApp consultation (+62 851-5661-1770 · Jl. Dukuh Sari, Buruan, Blahbatuh, Gianyar, Bali 80581).</p>
   <div class="partner-cta__btns">
     <a class="btn btn--gold" href="https://www.dewasite.com/" target="_blank" rel="noopener nofollow">Visit www.dewasite.com</a>
-    <a class="btn btn--wa" href="https://wa.me/6281339545689?text=Hello%20Dewasite!%20I%20read%20the%20article%20on%20EKA%20MAS%20Home%20Stay%20and%20would%20like%20a%20free%20website%20consultation." target="_blank" rel="noopener">Chat WhatsApp Dewasite</a>
+    <a class="btn btn--wa" href="https://wa.me/6285156611770?text=Hello%20Dewasite!%20I%20read%20the%20article%20on%20EKA%20MAS%20Home%20Stay%20and%20would%20like%20a%20free%20website%20consultation." target="_blank" rel="noopener">Chat WhatsApp Dewasite</a>
   </div>
 </div>
 """,
@@ -906,12 +906,12 @@ BLOG_COPY = {
 <p>Anda dapat menguji langsung pratinjau desktop, tablet, dan ponsel dari berbagai klien lokal Bali di <a href="https://www.dewasite.com/#portofolio" target="_blank" rel="noopener nofollow">www.dewasite.com</a> — mulai dari <strong>EKA MAS Home Stay</strong>, <strong>Suteja Wood Art</strong>, <strong>Gekko Tubing Bali</strong>, <strong>Dewa Bike Tour</strong>, <strong>Bali River Adventure</strong>, <strong>RTB River Tubing Bali</strong>, hingga <strong>Waffleman Legian</strong>.</p>
 
 <div class="partner-cta">
-  <p class="eyebrow eyebrow--light">Partner Resmi Website Bali &amp; Indonesia</p>
+  <p class="eyebrow eyebrow--light">Partner Resmi Website · Gianyar, Bali</p>
   <h3>Siap Punya Website Booking Langsung bersama Dewasite?</h3>
-  <p>Punya homestay, villa, usaha tour, kafe, atau galeri di Bali? Manfaatkan Promo Gratis Jasa (Starter) atau Diskon 50% Paket Bisnis — konsultasi via WhatsApp 100% gratis.</p>
+  <p>Punya homestay, villa, usaha tour, kafe, atau galeri di Bali? Konsultasi gratis via WhatsApp (+62 851-5661-1770 · Jl. Dukuh Sari, Buruan, Blahbatuh, Gianyar, Bali 80581).</p>
   <div class="partner-cta__btns">
     <a class="btn btn--gold" href="https://www.dewasite.com/" target="_blank" rel="noopener nofollow">Buka www.dewasite.com</a>
-    <a class="btn btn--wa" href="https://wa.me/6281339545689?text=Halo%20Dewasite!%20Saya%20membaca%20artikel%20di%20EKA%20MAS%20Home%20Stay%20dan%20ingin%20konsultasi%20pembuatan%20website." target="_blank" rel="noopener">Konsultasi WhatsApp Dewasite</a>
+    <a class="btn btn--wa" href="https://wa.me/6285156611770?text=Halo%20Dewasite!%20Saya%20membaca%20artikel%20di%20EKA%20MAS%20Home%20Stay%20dan%20ingin%20konsultasi%20pembuatan%20website." target="_blank" rel="noopener">Konsultasi WhatsApp Dewasite</a>
   </div>
 </div>
 """,
@@ -1124,7 +1124,7 @@ def render_blog_article(lang):
             "mainEntityOfPage": blog_url(lang, BLOG_SLUG),
             "author": {"@type": "Organization", "@id": SITE + "/#lodging", "name": NAME, "url": SITE + "/"},
             "publisher": {"@type": "LodgingBusiness", "@id": SITE + "/#lodging", "name": NAME, "url": SITE + "/", "logo": {"@type": "ImageObject", "url": f"{SITE}/images/logo.webp"}},
-            "mentions": {"@type": "ProfessionalService", "name": "Dewasite Web Design", "url": "https://www.dewasite.com/", "telephone": "+62 813-3954-5689"},
+            "mentions": {"@type": "ProfessionalService", "name": "Dewasite Web Design", "url": "https://www.dewasite.com/", "telephone": "+62 851-5661-1770", "hasMap": "https://share.google/rAiCv1NNXDoBJgqOQ", "address": {"@type": "PostalAddress", "streetAddress": "Jl. Dukuh Sari, Buruan", "addressLocality": "Blahbatuh, Gianyar", "addressRegion": "Bali", "postalCode": "80581", "addressCountry": "ID"}},
         },
         {
             "@context": "https://schema.org",
