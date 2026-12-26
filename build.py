@@ -40,7 +40,9 @@ POSTAL = "80571"
 LAT, LNG = -8.5416228, 115.2665452
 PLUS_CODE = "F756+J8 Mas"
 MAPS_SHORT = "https://maps.app.goo.gl/ufajRXA1WHa2SDmi8"
+MAPS_CID = "https://maps.google.com/maps?cid=1947105783890898224"
 MAPS_EMBED = f"https://www.google.com/maps?q={LAT},{LNG}&z=16&output=embed"
+INSTAGRAM_URL = "https://www.instagram.com/ekamas.homestay"
 TODAY = date.today().isoformat()
 
 # ---------------------------------------------------------------------------
@@ -397,14 +399,23 @@ def json_ld(lang, t):
             "addressCountry": "ID",
         },
         "geo": {"@type": "GeoCoordinates", "latitude": LAT, "longitude": LNG},
-        "hasMap": MAPS_SHORT,
-        "sameAs": [MAPS_SHORT],
+        "hasMap": MAPS_CID,
+        "sameAs": [MAPS_CID, MAPS_SHORT, INSTAGRAM_URL],
         "contactPoint": {
             "@type": "ContactPoint",
             "telephone": PHONE_E164,
             "contactType": "reservations",
+            "url": f"https://wa.me/{WA_NUMBER}",
             "availableLanguage": ["English", "Indonesian"],
         },
+        "priceRange": "$$",
+        "checkinTime": "14:00",
+        "checkoutTime": "12:00",
+        "amenityFeature": [
+            {"@type": "LocationFeatureSpecification", "name": "Free Wi-Fi", "value": True},
+            {"@type": "LocationFeatureSpecification", "name": "Air Conditioning", "value": True},
+            {"@type": "LocationFeatureSpecification", "name": "Free Parking", "value": True},
+        ],
         "inLanguage": lang,
     }
     faq = {
