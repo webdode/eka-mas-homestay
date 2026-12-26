@@ -408,13 +408,13 @@ def json_ld(lang, t):
             "url": f"https://wa.me/{WA_NUMBER}",
             "availableLanguage": ["English", "Indonesian"],
         },
-        "priceRange": "$$",
+        "priceRange": "$",
         "checkinTime": "14:00",
         "checkoutTime": "12:00",
         "amenityFeature": [
             {"@type": "LocationFeatureSpecification", "name": "Free Wi-Fi", "value": True},
             {"@type": "LocationFeatureSpecification", "name": "Air Conditioning", "value": True},
-            {"@type": "LocationFeatureSpecification", "name": "Free Parking", "value": True},
+            {"@type": "LocationFeatureSpecification", "name": "Rice Field View", "value": True},
         ],
         "inLanguage": lang,
     }
