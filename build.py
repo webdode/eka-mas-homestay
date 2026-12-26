@@ -41,7 +41,7 @@ LAT, LNG = -8.5416228, 115.2665452
 PLUS_CODE = "F756+J8 Mas"
 MAPS_SHORT = "https://maps.app.goo.gl/ufajRXA1WHa2SDmi8"
 MAPS_CID = "https://maps.google.com/maps?cid=1947105783890898224"
-MAPS_EMBED = f"https://www.google.com/maps?q={LAT},{LNG}&z=16&output=embed"
+MAPS_EMBED = "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!3m2!1m1!4s1947105783890898224"
 INSTAGRAM_URL = "https://www.instagram.com/ekamas.homestay"
 TODAY = date.today().isoformat()
 
@@ -184,9 +184,9 @@ T = {
         "loc_addr_h": "Address",
         "loc_addr": "Jl. Ambarawati No.1, Banjar Kumbuh, Mas, Ubud District, Gianyar Regency, Bali 80571, Indonesia",
         "loc_contact_h": "Contact",
-        "loc_btn_map": "Open in Google Maps",
+        "loc_btn_map": "Open Directions in Google Maps",
         "loc_btn_wa": "Chat on WhatsApp",
-        "map_title": "Map showing the location of EKA MAS Home Stay on Google Maps",
+        "map_title": "Location Map of EKA MAS Home Stay in Banjar Kumbuh, Mas, Ubud, Bali",
         "faq_eyebrow": "FAQ",
         "faq_h2": "Frequently asked questions",
         "faq": [
@@ -312,9 +312,9 @@ T = {
         "loc_addr_h": "Alamat",
         "loc_addr": "Jl. Ambarawati No.1, Banjar Kumbuh, Mas, Kecamatan Ubud, Kabupaten Gianyar, Bali 80571",
         "loc_contact_h": "Kontak",
-        "loc_btn_map": "Buka di Google Maps",
+        "loc_btn_map": "Buka Rute di Google Maps",
         "loc_btn_wa": "Chat WhatsApp",
-        "map_title": "Peta lokasi EKA MAS Home Stay di Google Maps",
+        "map_title": "Peta Lokasi EKA MAS Home Stay di Banjar Kumbuh, Mas, Ubud, Bali",
         "faq_eyebrow": "FAQ",
         "faq_h2": "Pertanyaan yang sering diajukan",
         "faq": [
@@ -676,17 +676,17 @@ def render(lang):
     <div class="location">
       <div class="location__info reveal">
         <h3>{t['loc_addr_h']}</h3>
-        <address>{t['loc_addr']}</address>
+        <address><strong>{NAME}</strong><br>{t['loc_addr']}</address>
         <p class="plus">Plus Code: <strong>{PLUS_CODE}</strong></p>
         <h3>{t['loc_contact_h']}</h3>
         <p><a href="tel:{PHONE_E164}">{PHONE_DISPLAY}</a></p>
         <div class="location__btns">
-          <a class="btn btn--primary" href="{MAPS_SHORT}" target="_blank" rel="noopener">{icon('pin')}<span>{t['loc_btn_map']}</span></a>
+          <a class="btn btn--primary" href="{MAPS_CID}" target="_blank" rel="noopener">{icon('pin')}<span>{t['loc_btn_map']}</span></a>
           <a class="btn btn--wa" href="{wa}" target="_blank" rel="noopener">{WA_ICON}<span>{t['loc_btn_wa']}</span></a>
         </div>
       </div>
       <div class="location__map reveal">
-        <iframe title="{t['map_title']}" src="{MAPS_EMBED}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <iframe title="{t['map_title']}" src="{MAPS_EMBED}" width="100%" height="380" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
       </div>
     </div>
   </div>
